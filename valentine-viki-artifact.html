@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentinstag für Viki 💝</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #fbc2eb 0%, #f093fb 50%, #d0a7f0 100%);
+            overflow: hidden;
+        }
+
+        .container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .bg-hearts-container {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .bg-heart {
+            position: absolute;
+            color: rgba(255, 192, 203, 0.3);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 0.4; }
+        }
+
+        .content-box {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 48px;
+            max-width: 800px;
+            margin: 16px;
+            transition: transform 0.5s ease;
+        }
+
+        .content-box:hover {
+            transform: scale(1.05);
+        }
+
+        .emoji-large {
+            font-size: 96px;
+            margin-bottom: 24px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        h1 {
+            font-size: 48px;
+            font-weight: bold;
+            color: #ec4899;
+            margin-bottom: 16px;
+        }
+
+        .question {
+            font-size: 32px;
+            color: #374151;
+            margin-bottom: 32px;
+            line-height: 1.5;
+        }
+
+        .message {
+            font-size: 20px;
+            color: #6b7280;
+            margin-bottom: 32px;
+        }
+
+        .button-container {
+            display: flex;
+            gap: 24px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .btn {
+            font-size: 24px;
+            font-weight: bold;
+            padding: 16px 48px;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-yes {
+            background: linear-gradient(135deg, #ec4899, #ef4444);
+            color: white;
+        }
+
+        .btn-no {
+            background: #9ca3af;
+            color: white;
+        }
+
+        .btn-no:hover {
+            background: #6b7280;
+        }
+
+        .btn-back {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-back:hover {
+            background: #059669;
+        }
+
+        .button-area {
+            position: relative;
+            height: 300px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+        }
+
+        .btn-moving {
+            position: absolute;
+        }
+
+        .btn-static {
+            position: relative;
+        }
+
+        .falling-heart {
+            position: fixed;
+            color: #ef4444;
+            pointer-events: none;
+            animation: fall linear forwards;
+            font-size: 30px;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .heartbeat {
+            animation: heartbeat 1s ease-in-out infinite;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 1s ease-in;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Hintergrund Herzen -->
+        <div class="bg-hearts-container" id="bgHearts"></div>
+
+        <!-- Initiale Frage -->
+        <div id="initialScreen" class="content-box">
+            <div class="emoji-large">💝</div>
+            <h1>Liebe Viki,</h1>
+            <p class="question">willst du mein Valentinsdate sein?</p>
+            <div class="button-container">
+                <button class="btn btn-yes" onclick="handleYesClick()">Ja! 💕</button>
+                <button class="btn btn-no" onclick="handleNoClick()">Nein</button>
+            </div>
+        </div>
+
+        <!-- Bestätigungsbildschirm -->
+        <div id="confirmationScreen" class="content-box hidden">
+            <div class="emoji-large">🥺</div>
+            <h1>Bist du dir wirklich sicher?</h1>
+            <p class="message" id="confirmationMessage">Überleg es dir noch einmal...</p>
+            <div class="button-area">
+                <button id="yesButton" class="btn btn-yes btn-moving" onclick="handleConfirmationYes()">
+                    Ja, sicher
+                </button>
+                <button class="btn btn-back btn-static" onclick="handleConfirmationNo()">
+                    Nein, zurück
+                </button>
+            </div>
+        </div>
+
+        <!-- Akzeptiert Bildschirm -->
+        <div id="acceptedScreen" class="content-box hidden fade-in">
+            <div class="emoji-large heartbeat">💖</div>
+            <h1>Yaay! 🎉</h1>
+            <p class="question">Ich freue mich so sehr!</p>
+            <p style="font-size: 28px; color: #ec4899; font-weight: 600;">
+                Happy Valentine's Day, Viki! ❤️
+            </p>
+        </div>
+    </div>
+
+    <script>
+        let noClickCount = 0;
+        let heartInterval;
+
+        // Hintergrund-Herzen generieren
+        function generateBackgroundHearts() {
+            const container = document.getElementById('bgHearts');
+            for (let i = 0; i < 20; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'bg-heart';
+                heart.textContent = '♥';
+                heart.style.top = Math.random() * 100 + '%';
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.fontSize = (30 + Math.random() * 40) + 'px';
+                heart.style.animationDelay = Math.random() * 2 + 's';
+                heart.style.animationDuration = (2 + Math.random() * 2) + 's';
+                container.appendChild(heart);
+            }
+        }
+
+        function handleYesClick() {
+            document.getElementById('initialScreen').classList.add('hidden');
+            document.getElementById('acceptedScreen').classList.remove('hidden');
+            generateFallingHearts();
+            heartInterval = setInterval(generateFallingHearts, 3000);
+        }
+
+        function handleNoClick() {
+            document.getElementById('initialScreen').classList.add('hidden');
+            document.getElementById('confirmationScreen').classList.remove('hidden');
+            noClickCount = 0;
+            resetButtonPosition();
+        }
+
+        function handleConfirmationYes() {
+            const button = document.getElementById('yesButton');
+            
+            // Beim ersten Klick von relative auf absolute wechseln
+            if (noClickCount === 0) {
+                button.style.position = 'absolute';
+            }
+            
+            const newTop = Math.random() * 70 + 15; // 15-85%
+            const newLeft = Math.random() * 70 + 15; // 15-85%
+            button.style.top = newTop + '%';
+            button.style.left = newLeft + '%';
+            button.style.transform = 'translate(-50%, -50%)';
+            button.style.transition = 'all 0.5s ease';
+            
+            noClickCount++;
+            updateConfirmationMessage();
+        }
+
+        function handleConfirmationNo() {
+            document.getElementById('confirmationScreen').classList.add('hidden');
+            document.getElementById('initialScreen').classList.remove('hidden');
+            noClickCount = 0;
+            resetButtonPosition();
+        }
+
+        function resetButtonPosition() {
+            const button = document.getElementById('yesButton');
+            button.style.position = 'relative';
+            button.style.top = 'auto';
+            button.style.left = 'auto';
+            button.style.transform = 'none';
+        }
+
+        function updateConfirmationMessage() {
+            const messages = [
+                "Überleg es dir noch einmal...",
+                "Wirklich? Ich würde mich so freuen! 🥹",
+                "Komm schon, sag ja! 💖",
+                "Bitte, bitte, bitte! 🙏",
+                "Ich gebe nicht auf! ❤️"
+            ];
+            const index = Math.min(noClickCount, messages.length - 1);
+            document.getElementById('confirmationMessage').textContent = messages[index];
+        }
+
+        function generateFallingHearts() {
+            for (let i = 0; i < 50; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'falling-heart';
+                heart.textContent = '❤️';
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.top = '-50px';
+                heart.style.fontSize = (20 + Math.random() * 30) + 'px';
+                heart.style.animationDelay = Math.random() * 2 + 's';
+                heart.style.animationDuration = (2 + Math.random() * 3) + 's';
+                document.body.appendChild(heart);
+
+                setTimeout(() => heart.remove(), 5000);
+            }
+        }
+
+        // Initialisierung
+        generateBackgroundHearts();
+    </script>
+</body>
+</html>
